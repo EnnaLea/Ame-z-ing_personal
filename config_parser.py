@@ -15,7 +15,7 @@ class Config:
     width: int
     height: int
     entry: tuple[int, int]
-    exit: tuple[int, int]
+    exit_: tuple[int, int]
     output_file: str
     perfect: bool
     seed: int | None = None
@@ -53,7 +53,7 @@ def parse_config(path: str) -> Config:
         Config: a validated Config
     """
     path_raw: dict[str, str] = {}
-    with open(path, "r", encoding="uf-8") as file:
+    with open(path, "r", encoding="utf-8") as file:
         for lineno, line in enumerate(file, 1):
             line = line.strip()
             if not line or line. startswith("#"):
@@ -64,7 +64,7 @@ def parse_config(path: str) -> Config:
             key, value = line.split("=", 1)
 
             path_raw[key.strip().upper()] = value.strip()
-        required = ["WIDTH", "HEIGHT", "ENTRY", "EXTIT",
+        required = ["WIDTH", "HEIGHT", "ENTRY", "EXIT",
                     "OUTPUT_FILE", "PERFECT"]
     for k in required:
         if k not in path_raw:
@@ -79,11 +79,11 @@ def parse_config(path: str) -> Config:
     entry = _parse_pair(path_raw["ENTRY"], "ENTRY")
     exit_ = _parse_pair(path_raw["EXIT"], "EXIT")
     perfect = (path_raw["PERFECT"].strip().lower() in ("true", "1", "yes"))
-    for name, (x, y) in (("ENTRY", entry), ("EXIT", exit)):  # type: ignore
+    for name, (x, y) in (("ENTRY", entry), ("EXIT", exit_)):  # type: ignore
         if not (0 <= x < width and 0 <= y < height):
             raise ValueError(f"{name} ({x}, {y})"
                              f"outside maze {width}x{height}")
-    if entry == exit:
+    if entry == exit_:
         raise ValueError("ENTRY and EXIT must be different cells.")
     seed: int | None = None
     if "SEED" in path_raw:
@@ -93,7 +93,7 @@ def parse_config(path: str) -> Config:
             f"SEED must be an integer, got '{path_raw['SEED']}'"
     return Config(
         width=width, height=height,
-        entry=entry, exit=exit_,
+        entry=entry, exit_=exit_,
         output_file=path_raw["OUTPUT_FILE"],
         perfect=perfect, seed=seed
     )

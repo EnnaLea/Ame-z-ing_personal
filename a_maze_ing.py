@@ -32,7 +32,7 @@ def write_output(
             f.write(line + "\n")
         f.write("\n")
         f.write(f"{cfg.entry[0]}, {cfg.entry[1]} \n")
-        f.write(f"{cfg.exit[0]}, {cfg.exit[1]} \n")
+        f.write(f"{cfg.exit_[0]}, {cfg.exit_[1]} \n")
         f.write(path_str + "\n")
 
 
@@ -61,7 +61,7 @@ def main() -> int:
         )
         grid = generator.generate()
         assert generator._graph is not None
-        path = solve(generator._graph, cfg.entry, cfg.exit)
+        path = solve(generator._graph, cfg.entry, cfg.exit_)
     except (RuntimeError, ValueError) as e:
         print(f"[error] Generation: {e}", file=sys.stderr)
         return 1

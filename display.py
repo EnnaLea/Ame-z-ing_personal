@@ -63,7 +63,6 @@ def render(
     wall_color: str,
 ) -> None:
     """Render the maze as ASCII.
-
     Args:
         grid (list[list[int]]): bitmask grid (grid[x][y]).
         width (int): maze width.
@@ -79,7 +78,7 @@ def render(
     for y in range(height):
         row = wall_color + "|" + RESET
         for x in range(width):
-            cell = grid[x][y]
+            cell = grid[y][x]
             if (x, y) == entry:
                 content = "E"
             elif (x, y) == exit_:
@@ -91,7 +90,7 @@ def render(
             else:
                 content = " "
             south = "_" if (cell & S) else " "
-            if content not in (" ", "█"):
+            if content != " ":
                 south = content
             row += south
             if x == width - 1:
@@ -128,7 +127,7 @@ def run_display(
               f"Perfect: {cfg.perfect}  "
               f"Path: {path_to_string(path) if path else '(none)'}")
         print()
-        render(grid, cfg.width, cfg.height, cfg.entry, cfg.exit,
+        render(grid, cfg.width, cfg.height, cfg.entry, cfg.exit_,
                path, show_path, COLORS[color_idx])
         print()
         print("[r] Regenerate  [p] Toggle path  [c] Color  [q] Quit")
@@ -149,7 +148,7 @@ def run_display(
             )
             grid = gen.generate()
             assert gen._graph is not None
-            path = solve(gen._graph, cfg.entry, cfg.exit)
+            path = solve(gen._graph, cfg.entry, cfg.exit_)
         else:
             print("Unknow command.")
             input("Press Enter to continue...")

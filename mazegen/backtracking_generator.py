@@ -124,7 +124,7 @@ class MazeGenerator:
         """
         if self._graph is None:
             raise RuntimeError("generate() must be called first.")
-        neighbors = list(self._graph.neighbors(cell))
+        neighbors = list(self._graph.spatial_neighbors(cell))
         self._rng.shuffle(neighbors)
         return neighbors
 

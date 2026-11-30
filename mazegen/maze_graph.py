@@ -118,3 +118,21 @@ class MazeGraph(Graph[Cell]):
             int: total of edeges.
         """
         return len(self.edeges())
+
+    def spatial_neighbors(self, cell: Cell) -> list[Cell]:
+        """Find neighbors cells.
+
+        Args:
+            cell (Cell): coordinates of a cell.
+
+        Returns:
+            list[Cell]: return adjacent cells
+            that exist in the maze (not reserved).
+        """
+        x, y = cell
+        result: list[Cell] = []
+        for d in (N, E, S, W):
+            nx, ny = x + DIRX[d], y + DIRY[d]
+            if (nx, ny) in self:
+                result.append((nx, ny))
+        return result
