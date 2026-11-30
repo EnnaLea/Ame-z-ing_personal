@@ -1,8 +1,8 @@
 from __future__ import annotations
 from typing import TypeAlias
-from constants import (
+from .constants import (
     ALL_WALLS, N, S, E, W, DIRX, DIRY, OPPOSITE)
-from graph import Graph
+from .graph import Graph
 
 
 Cell: TypeAlias = tuple[int, int]

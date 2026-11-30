@@ -40,7 +40,7 @@ def _parse_pair(value: str, name: str) -> tuple[int, int]:
     try:
         return int(parts[0]), int(parts[1])
     except ValueError:
-     raise ValueError(f"{name}: invalid integer in '{value}'") from None
+        raise ValueError(f"{name}: invalid integer in '{value}'") from None
 
 
 def parse_config(path: str) -> Config:

@@ -1,59 +1,84 @@
-from __future__  import annotations
+from __future__ import annotations
 import sys
 from config_parser import parse_config, Config
-from display import run_dislpay
+from display import run_display
 from mazegen import MazeGenerator, solve, path_to_string
 
 
 def write_output(
     cfg: Config,
-    grid: list[list[int]],
-    entry: tuple[int,int],
-    exit_: tuple[int, int],
+    lines: list[str],
     path_str: str,
 ) -> None:
-    """ Write Output file in the requested format
+    """Write the maze and metadata to the output file.
+
+    Format:
+        - one hex line per maze row,
+        - an empty line,
+        - entry coordinates,
+        - exit coordinates,
+        - the shortest path as a string of ``N/E/S/W``.
 
     Args:
-        cgf (Config): configuration dto
-        grid (list[list[int]]): matrix of the maze
-        entry (tuple[int,int]): entry coordinates
-        exit_ (tuple[int, int]): exit coordinates
-        path_str (str): path of the file
+        cfg: Validated configuration.
+        lines: Maze rows as hexadecimal strings.
+        path_str: Shortest path encoded with ``N/E/S/W``.
+
+    Raises:
+        OSError: If the file cannot be written.
     """
-    gen = MazeGenerator(cfg.width, cfg.height, seed=None)
-    gen._grid = grid
-    lines = gen.to_hex_lines()
-    with open(cfg.output_file, "w", encoding="utf-8") as file:
+    with open(cfg.output_file, "w", encoding="utf-8") as f:
         for line in lines:
-            file.write(line + "\n")
-            file.write("\n")
-            file.write(f"{entry[0]},{entry[1]}\n")
-            file.write(f"{exit_[0]},{exit_[1]}\n")
-            file.write(path_str + "\n")
+            f.write(line + "\n")
+        f.write("\n")
+        f.write(f"{cfg.entry[0]}, {cfg.entry[1]} \n")
+        f.write(f"{cfg.exit[0]}, {cfg.exit[1]} \n")
+        f.write(path_str + "\n")
 
 
 def main() -> int:
-    """Main of the maze code
+    """Run the maze generator
 
     Returns:
-        int: return 0 if no errors else 1
+        int: process exit code: 0 on success 1 on error
     """
-    if len(sys.argv) < 2:
-        print("Usage: python3 a_maze_ing.py config.txt", file= sys.stderr)
+    if len(sys.argv) != 2:
+        print("Usage: python3 a_maze_ing.py config.txt", file=sys.stderr)
         return 1
     try:
         cfg = parse_config(sys.argv[1])
     except (OSError, ValueError) as e:
-        print("f [error] Configuration: {e}", file=sys.stderr)
+        print(f"[error] Configuration: {e}", file=sys.stderr)
+        return 1
+
+    try:
+        generator = MazeGenerator(
+            width=cfg.width,
+            height=cfg.height,
+            seed=cfg.seed,
+            perfect=cfg.perfect,
+            draw_42=True,
+        )
+        grid = generator.generate()
+        assert generator._graph is not None
+        path = solve(generator._graph, cfg.entry, cfg.exit)
+    except (RuntimeError, ValueError) as e:
+        print(f"[error] Generation: {e}", file=sys.stderr)
+        return 1
+    path_str = path_to_string(path)
+    try:
+        lines = generator.to_hex_lines()
+        write_output(cfg, lines, path_str)
+        print(f"Maze written to {cfg.output_file}")
+    except OSError as e:
+        print(f"[error] Output: {e}", file=sys.stderr)
         return 1
     try:
-        gen = MazeGenerator(
-            cfg.width, cfg.height, seed=cfg.seed,
-            perfect=cfg.perfect, draw_42=True
-        )
-        grid = gen.generate(
-
-        )
+        run_display(cfg, grid, path)
+    except KeyboardInterrupt:
+        print("\nBye!")
     return 0
 
+
+if __name__ == "__main__":
+    sys.exit(main())

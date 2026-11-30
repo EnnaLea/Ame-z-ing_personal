@@ -1,9 +1,9 @@
-from constants import N, E, S, W, ALL_WALLS
-from graph import Graph
-from maze_graph import MazeGraph
-from backtracking_generator import MazeGenerator
-from kruskal_generator import KruskalMazeGenerator, DisjoinSet
-from solver import solve, path_to_string
+from .constants import N, E, S, W, ALL_WALLS
+from .graph import Graph
+from .maze_graph import MazeGraph
+from .backtracking_generator import MazeGenerator
+from .kruskal_generator import KruskalMazeGenerator, DisjoinSet
+from .solver import solve, path_to_string
 
 # Pattern facade: clean and stable API that hides
 # implementation details.

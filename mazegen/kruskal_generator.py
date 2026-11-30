@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import random
 
-from constants import PATTERN42
-from maze_graph import MazeGraph, Cell
+from .constants import PATTERN42
+from .maze_graph import MazeGraph, Cell
 
 
 class DisjoinSet:
@@ -16,11 +16,20 @@ class DisjoinSet:
         Args:
             n (int): number of nodes to manage.
         """
-        # self._parent: instance attribute that stores the parent of each node.
-        # At first, each node is root of itself, hence _parent[i] = i for each i.
-        # This represents a separate sets, each containing only one node.
+        # self._parent: instance attribute that
+        # stores the parent of each node.
+        # At first, each node is root of itself,
+        # hence _parent[i] = i for each i.
+        # This represents a separate sets, each
+        # containing only one node.
         self._parent = list(range(n))
-        # The rank is an estimate of the height of the shaft rooted in i. It is used for the optimization union by rank: when you join two trees, you attach the one with a smaller rank under the one with a greater rank, keeping the trees as "low" and therefore efficient as possible.
+        # The rank is an estimate of the height of
+        # the shaft rooted in i. It is used for the
+        # optimization union by rank: when you join
+        # two trees, you attach the one with a
+        # smaller rank under the one with a greater
+        # rank, keeping the trees as "low" and
+        # therefore efficient as possible.
         self._rank = [0] * n
 
     def find(self, x: int) -> int:
@@ -47,7 +56,11 @@ class DisjoinSet:
             bool: returns True if union is succefully applied, False otherwise.
         """
         # finding the root of a and b
-        # in the Union-Find, each set is represented by its root. To know if a and b are in the same set, just compare their roots. If ra == rb, they are in the same set; otherwise, they are in different sets.
+        # in the Union-Find, each set is represented by
+        # its root. To know if a and b are in the same set,
+        # just compare their roots. If ra == rb,
+        # they are in the same set; otherwise,
+        # they are in different sets.
         ra, rb = self.find(a), self.find(b)
         if ra == rb:
             return False
@@ -57,7 +70,6 @@ class DisjoinSet:
         if self._rank[ra] == self._rank[rb]:
             self._rank[ra] += 1
         return True
-
 
 
 class KruskalMazeGenerator:
@@ -120,7 +132,7 @@ class KruskalMazeGenerator:
                 self._graph.add_edge(a, b)
 
         # Add optional loop
-        if not self.perfect:	
+        if not self.perfect:
             self._add_loops(extra=0.1)
 
         return self._graph.to_wall_grid()
@@ -151,6 +163,6 @@ class KruskalMazeGenerator:
             raise RuntimeError("generate() must be called first.")
         grid = self._graph.to_wall_grid()
         return [
-            "".join(format([y][x], "X") for x in range(self.width))
-			for y in range(self.height)
-		]
+            "".join(format(grid[y][x], "X") for x in range(self.width))
+            for y in range(self.height)
+        ]

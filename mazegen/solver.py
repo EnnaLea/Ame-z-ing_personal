@@ -1,7 +1,7 @@
 from __future__ import annotations
 from collections import deque
-from constants import N, E, S, W
-from maze_graph import MazeGraph, Cell
+from .constants import N, E, S, W
+from .maze_graph import MazeGraph, Cell
 
 
 """ BFS(Breath First Search):

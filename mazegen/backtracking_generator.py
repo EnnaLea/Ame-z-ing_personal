@@ -1,8 +1,8 @@
 from __future__ import annotations
 import random
 
-from constants import PATTERN42
-from maze_graph import MazeGraph, Cell
+from .constants import PATTERN42
+from .maze_graph import MazeGraph, Cell
 
 
 class MazeGenerator:
