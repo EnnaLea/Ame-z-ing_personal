@@ -15,6 +15,9 @@ COLORS: list[str] = [
     "\033[31m",  # red
     "\033[36m",  # cyan
 ]
+PATH_COLOR  = "\033[33m"   # giallo
+ENTRY_COLOR = "\033[32m"   # verde
+EXIT_COLOR  = "\033[31m"   # rosso
 
 
 def _clear_screen() -> None:
@@ -51,7 +54,6 @@ def _path_cells(entry: tuple[int, int],
         cells.add((x, y))
     return cells
 
-
 def render(
     grid: list[list[int]],
     width: int,
@@ -62,43 +64,54 @@ def render(
     show_path: bool,
     wall_color: str,
 ) -> None:
-    """Render the maze as ASCII.
+    """Render the maze as ASCII with colored walls and path.
+
     Args:
-        grid (list[list[int]]): bitmask grid (grid[x][y]).
+        grid (list[list[int]]): bitmask grid (grid[y][x]).
         width (int): maze width.
         height (int): maze height.
         entry (tuple[int, int]): entry cell.
         exit_ (tuple[int, int]): exit cell.
         path (list[int]): shortest path as direction bits.
         show_path (bool): whether to draw the path.
-        wall_color (str): ANSI color code for walls
+        wall_color (str): ANSI color code for walls.
     """
     path_cells = _path_cells(entry, path) if show_path else set()
     print(wall_color + " " + "_" * (width * 2 - 1) + RESET)
+
     for y in range(height):
         row = wall_color + "|" + RESET
         for x in range(width):
             cell = grid[y][x]
+
+            # 1. Scegli contenuto e colore
             if (x, y) == entry:
-                content = "E"
+                content, content_color = "E", ENTRY_COLOR
             elif (x, y) == exit_:
-                content = "X"
+                content, content_color = "X", EXIT_COLOR
             elif (x, y) in path_cells:
-                content = "."
+                content, content_color = ".", PATH_COLOR
             elif cell == 15:
-                content = "█"
+                content, content_color = "█", wall_color
             else:
-                content = " "
-            south = "_" if (cell & S) else " "
+                content, content_color = " ", ""
+
+            # 2. Priorità: contenuto > muro sud > spazio
             if content != " ":
-                south = content
+                south = content_color + content + RESET
+            elif cell & S:
+                south = wall_color + "_" + RESET
+            else:
+                south = " "
+
             row += south
+
+            # 3. Muro est (o spazio)
             if x == width - 1:
                 row += wall_color + "|" + RESET
             else:
                 row += " " if not (cell & E) else wall_color + "|" + RESET
         print(row)
-
 
 def run_display(
     cfg: Config,
