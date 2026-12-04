@@ -3,6 +3,8 @@ from dataclasses import dataclass
 
 """Configuration file Parser"""
 
+VALID_ALGORITHMS = ("backtracking", "kruskal")
+
 
 @dataclass
 class Config:
@@ -19,6 +21,7 @@ class Config:
     output_file: str
     perfect: bool
     seed: int | None = None
+    algorithm: str = "backtracking"
 
 
 def _parse_pair(value: str, name: str) -> tuple[int, int]:
@@ -79,7 +82,7 @@ def parse_config(path: str) -> Config:
     entry = _parse_pair(path_raw["ENTRY"], "ENTRY")
     exit_ = _parse_pair(path_raw["EXIT"], "EXIT")
     perfect = (path_raw["PERFECT"].strip().lower() in ("true", "1", "yes"))
-    for name, (x, y) in (("ENTRY", entry), ("EXIT", exit_)):  # type: ignore
+    for name, (x, y) in (("ENTRY", entry), ("EXIT", exit_)):
         if not (0 <= x < width and 0 <= y < height):
             raise ValueError(f"{name} ({x}, {y})"
                              f"outside maze {width}x{height}")
@@ -91,9 +94,19 @@ def parse_config(path: str) -> Config:
             seed = int(path_raw["SEED"])
         except ValueError:
             f"SEED must be an integer, got '{path_raw['SEED']}'"
+    algorithm = path_raw.get("ALGORITHM",
+                             "backtracking").strip().lower()
+    if algorithm not in VALID_ALGORITHMS:
+        raise ValueError(
+            f"ALGHORITM must be one of the valid {VALID_ALGORITHMS},"
+            f"got {algorithm}"
+            )
+
     return Config(
         width=width, height=height,
         entry=entry, exit_=exit_,
         output_file=path_raw["OUTPUT_FILE"],
-        perfect=perfect, seed=seed
+        perfect=perfect, seed=seed,
+        algorithm=algorithm,
+
     )

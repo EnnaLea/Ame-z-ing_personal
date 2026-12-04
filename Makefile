@@ -1,7 +1,7 @@
 .PHONY: install run debug clean lint lint-strict build
 
 PYTHON  := python3
-CONFIG  := config.txt
+CONFIG  ?= config.txt
 
 install:
 		pip install -r requirements.txt
@@ -19,7 +19,7 @@ clean:
 lint:
 		flake8 .
 		mypy . --warn-return-any --warn-unused-ignores \
-		--ignore-missing-imports --disallow-untyped-defs --chec-untyped-defs
+		--ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
 		flake8 .

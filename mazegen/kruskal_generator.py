@@ -116,8 +116,7 @@ class KruskalMazeGenerator:
             list[list[int]]: list of lists of int (bitmask).
         """
         # Build all possible edges
-        if self._graph is None:
-            raise RuntimeError("generate() must be called first.")
+        self._graph = MazeGraph(self.width, self.height, self._reserved)
         candidates = self._graph.full_edge_list()
         self._rng.shuffle(candidates)
 
@@ -152,6 +151,19 @@ class KruskalMazeGenerator:
                 continue
             if self._rng.random() < extra:
                 self._graph.add_edge(a, b)
+
+    @property
+    def graph(self) -> MazeGraph:
+        """Graph property that will be
+        called by the Generator factory.
+
+        Returns:
+            MazeGraph: the generated maze graph
+        """
+        if self._graph is None:
+            raise RuntimeError("generate() must be"
+                               "called first.")
+        return self._graph
 
     def to_hex_lines(self) -> list[str]:
         """Output format: one hex char per cell, row by row.

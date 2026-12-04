@@ -93,7 +93,7 @@ class MazeGenerator:
         """
         for y in range(self.height):
             for x in range(self.width):
-                if x not in self._reserved:
+                if (x, y) not in self._reserved:
                     return (x, y)
         raise RuntimeError("All cells reserved: Maze impossible.")
 
@@ -145,6 +145,19 @@ class MazeGenerator:
                 continue
             if self._rng.random() < extra:
                 self._graph.add_edge(a, b)
+
+    @property
+    def graph(self) -> MazeGraph:
+        """Graph property that will be
+           called by the Generator factory.
+
+        Returns:
+            MazeGraph: the generated maze graph
+        """
+        if self._graph is None:
+            raise RuntimeError("generate() must be"
+                               "called first.")
+        return self._graph
 
     def to_hex_lines(self) -> list[str]:
         """Output format: one hex char per cell, row by row.

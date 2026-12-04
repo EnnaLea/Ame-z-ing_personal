@@ -2,7 +2,7 @@ from __future__ import annotations
 import sys
 from config_parser import parse_config, Config
 from display import run_display
-from mazegen import MazeGenerator, solve, path_to_string
+from mazegen import make_generator, solve, path_to_string
 
 
 def write_output(
@@ -52,7 +52,8 @@ def main() -> int:
         return 1
 
     try:
-        generator = MazeGenerator(
+        generator = make_generator(
+            algorithm=cfg.algorithm,
             width=cfg.width,
             height=cfg.height,
             seed=cfg.seed,
@@ -60,8 +61,8 @@ def main() -> int:
             draw_42=True,
         )
         grid = generator.generate()
-        assert generator._graph is not None
-        path = solve(generator._graph, cfg.entry, cfg.exit_)
+        assert generator.graph is not None
+        path = solve(generator.graph, cfg.entry, cfg.exit_)
     except (RuntimeError, ValueError) as e:
         print(f"[error] Generation: {e}", file=sys.stderr)
         return 1
@@ -69,7 +70,8 @@ def main() -> int:
     try:
         lines = generator.to_hex_lines()
         write_output(cfg, lines, path_str)
-        print(f"Maze written to {cfg.output_file}")
+        print(f"Maze written to {cfg.output_file}"
+              f"algorithm: {cfg.algorithm}")
     except OSError as e:
         print(f"[error] Output: {e}", file=sys.stderr)
         return 1

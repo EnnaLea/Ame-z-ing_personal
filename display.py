@@ -2,7 +2,7 @@ from __future__ import annotations
 import os
 import subprocess
 from config_parser import Config
-from mazegen import (N, E, S, W, MazeGenerator,
+from mazegen import (N, E, S, W, make_generator,
                      path_to_string, solve)
 
 
@@ -15,9 +15,9 @@ COLORS: list[str] = [
     "\033[31m",  # red
     "\033[36m",  # cyan
 ]
-PATH_COLOR  = "\033[33m"   # giallo
+PATH_COLOR = "\033[33m"   # giallo
 ENTRY_COLOR = "\033[32m"   # verde
-EXIT_COLOR  = "\033[31m"   # rosso
+EXIT_COLOR = "\033[31m"   # rosso
 
 
 def _clear_screen() -> None:
@@ -53,6 +53,7 @@ def _path_cells(entry: tuple[int, int],
             x -= 1
         cells.add((x, y))
     return cells
+
 
 def render(
     grid: list[list[int]],
@@ -113,6 +114,7 @@ def render(
                 row += " " if not (cell & E) else wall_color + "|" + RESET
         print(row)
 
+
 def run_display(
     cfg: Config,
     grid: list[list[int]],
@@ -138,12 +140,13 @@ def run_display(
         print("===A-Maze-ing===")
         print(f"Size: {cfg.width}x{cfg.height}  "
               f"Perfect: {cfg.perfect}  "
+              f"Algo: {cfg.algorithm} "
               f"Path: {path_to_string(path) if path else '(none)'}")
         print()
         render(grid, cfg.width, cfg.height, cfg.entry, cfg.exit_,
                path, show_path, COLORS[color_idx])
         print()
-        print("[r] Regenerate  [p] Toggle path  [c] Color  [q] Quit")
+        print("[r] Regenerate  [p] Toggle path  [c] Color [q] Quit")
         cmd = input("> ").strip().lower()
         if cmd == "q":
             break
@@ -152,7 +155,8 @@ def run_display(
         elif cmd == "c":
             color_idx = (color_idx + 1) % len(COLORS)
         elif cmd == "r":
-            gen = MazeGenerator(
+            gen = make_generator(
+                algorithm=cfg.algorithm,
                 width=cfg.width,
                 height=cfg.height,
                 seed=None,
@@ -160,8 +164,8 @@ def run_display(
                 draw_42=True,
             )
             grid = gen.generate()
-            assert gen._graph is not None
-            path = solve(gen._graph, cfg.entry, cfg.exit_)
+            assert gen.graph is not None
+            path = solve(gen.graph, cfg.entry, cfg.exit_)
         else:
             print("Unknow command.")
             input("Press Enter to continue...")
